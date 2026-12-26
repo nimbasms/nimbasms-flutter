@@ -2,6 +2,12 @@
 
 `nimbasms_flutter` is a Flutter plugin for interacting with the Nimba SMS API. It allows you to send SMS, manage contacts, retrieve messages, and perform other SMS-related operations using the Nimba SMS service.
 
+> **Never ship your Nimba SMS credentials in an app.** Anyone can extract the
+> service ID and the secret from a published Android, iOS or web build, then send
+> SMS with your credit and read your contacts. Keep them on your server and use
+> `NimbaSMS.viaServer`, as shown below. If an app with credentials was already
+> published, regenerate the secret in your Nimba SMS dashboard.
+
 ## Features
 
 - [x] Send SMS
@@ -33,7 +39,7 @@ Add `nimbasms_flutter` as a dependency in your `pubspec.yaml` file:
 dependencies:
   flutter:
     sdk: flutter
-  nimbasms_flutter: ^1.0.0
+  nimbasms_flutter: ^1.1.0
 ```
 
 ### Platform-specific Setup
@@ -81,27 +87,34 @@ import 'package:nimbasms_flutter/nimbasms_flutter.dart';
 
 ### 2. Initialize the NimbaSMS Client
 
-Create an instance of the `NimbaSMS` class with your service ID and secret:
+The app calls your server, and your server calls Nimba SMS with the credentials:
 
 ```dart
-void main() async {
-  final nimbaSMS = NimbaSMS(
-    serviceId: 'YOUR_SERVICE_ID',
-    secret: 'YOUR_SECRET',
-  );
+final nimbaSMS = NimbaSMS.viaServer(
+  url: 'https://api.example.com/nimba',
+  headers: () async => {'Authorization': 'Bearer ${await userToken()}'},
+);
+```
 
-  try {
-    // Example: Send an SMS
-    Map<String, dynamic> smsResponse = await nimbaSMS.send(
-      senderName: 'Nimba SMS',
-      recipients: ['623XXXXXXX'],
-      message: 'Hello, Nimba SMS',
-    );
-    print('SMS sent successfully: $smsResponse');
-  } catch (e) {
-    print('Error: $e');
-  }
-}
+`headers` runs before each request, so that it can return a fresh session token.
+The library calls the paths of the Nimba SMS API below your URL:
+`POST /messages`, `GET /messages/{id}`, `POST /verifications`, and so on.
+
+On your server:
+
+- check the session of the user before anything else;
+- expose only the paths that the app needs, never the whole API;
+- choose the sender name and the text yourself;
+- limit the number of messages per user, per phone number and per IP.
+
+For programs that you run yourself, such as a script or an internal tool, the
+direct mode is still available:
+
+```dart
+final nimbaSMS = NimbaSMS(
+  serviceId: Platform.environment['NIMBA_SERVICE_ID']!,
+  secret: Platform.environment['NIMBA_SECRET']!,
+);
 ```
 
 ### 3. Available Methods

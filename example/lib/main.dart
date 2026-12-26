@@ -36,10 +36,7 @@ class _MyWidgetState extends State<MyWidget>
   }
 
   Future<void> testSendMessage() async {
-    final nimbaSms = NimbaSMS(
-		serviceId: '',
-		secret: '',
-	);
+    final nimbaSms = NimbaSMS.viaServer(url: 'https://api.example.com/nimba');
 
 	try {
 		// Send an SMS
