@@ -1,6 +1,6 @@
 name: nimbasms_flutter
 description: "Flutter plugin for interacting with the Nimba SMS API"
-version: 1.0.2
+version: 1.1.0
 homepage: https://github.com/nimbasms/nimbasms-flutter.git
 
 environment:

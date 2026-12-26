@@ -36,3 +36,13 @@
 ### Fixed
 - Minor adjustments and optimizations for better performance on the web platform.
 
+## [1.1.0] - 2026-12-26
+
+### Added
+- `NimbaSMS.viaServer`: the app calls your own server, which holds the credentials.
+
+### Fixed
+- Identifiers are encoded in URLs.
+
+### Security
+- The documentation no longer shows credentials inside an app. Regenerate the secret of any account used in a published app.
